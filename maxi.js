@@ -1,3 +1,4 @@
+name: "maxi",
 module.exports = { name: "maxi" };
 console.log('ZZ-MAXI TOP LOADED - file was read');
 const fs = require('fs');
