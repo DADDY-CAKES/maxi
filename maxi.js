@@ -307,7 +307,8 @@ try { candidates.push(globalThis.Plugin); } catch {}
 for (const c of candidates){ const f = deepFindFn(c, 0); if (f){ ModuleFn = f; break; } }
 if (ModuleFn){
   try {
-    ModuleFn({ on: 'text', fromMe: false, desc: 'Maxi Economy', type: 'maxi' }, async (message) => { try { await handleMaxi(message); } catch(e){ console.log('[MAXI ERROR]', e.message); } });
+    ModuleFn({ name: 'maxi', pattern: 'maxi', on: 'text', fromMe: false, desc: 'Maxi Economy', type: 'maxi' }, async (message) => { try { await handleMaxi(message); } catch(e){ console.log('[MAXI ERROR]', e.message); } });
     console.log('[MAXI] Loaded ✅ Prefix:', MAXI_PREFIX);
   } catch (e) { console.log('[MAXI] register fail:', e.message); }
 }
+module.exports = { name: 'maxi', desc: 'Maxi Economy', type: 'maxi' };
