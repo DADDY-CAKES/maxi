@@ -37,56 +37,62 @@ async function maxiHandler(m,sock,extra){
     saveDB(db);
   }catch(e){ console.log('[MAXI] error', e.message); }
 }
-function unwrapFn(m){
-  if(!m) return null;
-  if(typeof m==='function') return m;
-  if(typeof m.Module==='function') return m.Module;
-  if(typeof m.default==='function') return m.default;
-  if(typeof m.Plugin==='function') return m.Plugin;
-  if(typeof m.create==='function') return m.create;
-  if(typeof m.register==='function') return m.register;
+function deepFindFn(obj, depth) {
+  if (!obj || depth > 2) return null;
+  if (typeof obj === 'function') return obj;
+  if (typeof obj !== 'object') return null;
+  for (const k of Object.keys(obj)) {
+    try {
+      const v = obj[k];
+      if (typeof v === 'function') { console.log('[MAXI] Found function under key:', k); return v; }
+      if (v && typeof v === 'object') { const f = deepFindFn(v, depth + 1); if (f) return f; }
+    } catch {}
+  }
   return null;
 }
 let ModuleFn = null;
 const candidates = [];
-try { candidates.push(require('../core/plugins/Module')); } catch {}
-try { candidates.push(require('../core/plugins/plugin')); } catch {}
-try { candidates.push(require('../core/plugins/registry')); } catch {}
-try { candidates.push(require('../core/plugins/loader')); } catch {}
-try { candidates.push(require('../core/plugins')); } catch {}
-try { candidates.push(require('../core/Module')); } catch {}
-try { candidates.push(globalThis.Module); } catch {}
-try { candidates.push(globalThis.Plugin); } catch {}
-for (const c of candidates) { const f = unwrapFn(c); if (f) { ModuleFn = f; break; } }
-console.log('[MAXI] ModuleFn type:', typeof ModuleFn);
+try { const m = require('../core/plugins/Module'); console.log('[MAXI] core/plugins/Module keys:', Object.keys(m || {})); candidates.push(m); } catch (e) { console.log('[MAXI] Module require fail:', e.message); }
+try { const m = require('../core/plugins/plugin'); console.log('[MAXI] core/plugins/plugin keys:', Object.keys(m || {})); candidates.push(m); } catch (e) { console.log('[MAXI] plugin require fail:', e.message); }
+try { const m = require('../core/plugins/registry'); console.log('[MAXI] registry keys:', Object.keys(m || {})); candidates.push(m); } catch {}
+try { const m = require('../core/plugins/loader'); console.log('[MAXI] loader keys:', Object.keys(m || {})); candidates.push(m); } catch {}
+try { const m = require('../core/plugins'); console.log('[MAXI] core/plugins keys:', Object.keys(m || {})); candidates.push(m); } catch {}
+try { const m = require('../core/Module'); console.log('[MAXI] core/Module keys:', Object.keys(m || {})); candidates.push(m); } catch {}
+try { console.log('[MAXI] globalThis.Module type:', typeof globalThis.Module, 'keys:', globalThis.Module ? Object.keys(globalThis.Module) : 'none'); candidates.push(globalThis.Module); } catch {}
+try { console.log('[MAXI] globalThis keys:', Object.keys(globalThis).filter(k => k.toLowerCase().includes('modul') || k.toLowerCase().includes('plugin') || k.toLowerCase().includes('command'))); } catch {}
+for (const c of candidates) { const f = deepFindFn(c, 0); if (f) { ModuleFn = f; break; } }
+console.log('[MAXI] Final ModuleFn type:', typeof ModuleFn);
 if (ModuleFn) {
-  console.log('[MAXI] Module found ✅');
-  ModuleFn({ pattern: 'bal', fromMe: false, desc: 'Maxi bal', type: 'maxi' }, maxiHandler);
-  ModuleFn({ pattern: 'balance', fromMe: false, desc: 'Maxi balance', type: 'maxi' }, maxiHandler);
-  ModuleFn({ pattern: 'wallet', fromMe: false, desc: 'Maxi wallet', type: 'maxi' }, maxiHandler);
-  ModuleFn({ pattern: 'daily', fromMe: false, desc: 'Maxi daily', type: 'maxi' }, maxiHandler);
-  ModuleFn({ pattern: 'work', fromMe: false, desc: 'Maxi work', type: 'maxi' }, maxiHandler);
-  ModuleFn({ pattern: 'beg', fromMe: false, desc: 'Maxi beg', type: 'maxi' }, maxiHandler);
-  ModuleFn({ pattern: 'deposit', fromMe: false, desc: 'Maxi deposit', type: 'maxi' }, maxiHandler);
-  ModuleFn({ pattern: 'dep', fromMe: false, desc: 'Maxi dep', type: 'maxi' }, maxiHandler);
-  ModuleFn({ pattern: 'withdraw', fromMe: false, desc: 'Maxi withdraw', type: 'maxi' }, maxiHandler);
-  ModuleFn({ pattern: 'with', fromMe: false, desc: 'Maxi with', type: 'maxi' }, maxiHandler);
-  ModuleFn({ pattern: 'rob', fromMe: false, desc: 'Maxi rob', type: 'maxi' }, maxiHandler);
-  ModuleFn({ pattern: 'coinflip', fromMe: false, desc: 'Maxi coinflip', type: 'maxi' }, maxiHandler);
-  ModuleFn({ pattern: 'cf', fromMe: false, desc: 'Maxi cf', type: 'maxi' }, maxiHandler);
-  ModuleFn({ pattern: 'slots', fromMe: false, desc: 'Maxi slots', type: 'maxi' }, maxiHandler);
-  ModuleFn({ pattern: 'shop', fromMe: false, desc: 'Maxi shop', type: 'maxi' }, maxiHandler);
-  ModuleFn({ pattern: 'buy', fromMe: false, desc: 'Maxi buy', type: 'maxi' }, maxiHandler);
-  ModuleFn({ pattern: 'sell', fromMe: false, desc: 'Maxi sell', type: 'maxi' }, maxiHandler);
-  ModuleFn({ pattern: 'inv', fromMe: false, desc: 'Maxi inv', type: 'maxi' }, maxiHandler);
-  ModuleFn({ pattern: 'inventory', fromMe: false, desc: 'Maxi inventory', type: 'maxi' }, maxiHandler);
-  ModuleFn({ pattern: 'leaderboard', fromMe: false, desc: 'Maxi leaderboard', type: 'maxi' }, maxiHandler);
-  ModuleFn({ pattern: 'lb', fromMe: false, desc: 'Maxi lb', type: 'maxi' }, maxiHandler);
-  ModuleFn({ pattern: 'top', fromMe: false, desc: 'Maxi top', type: 'maxi' }, maxiHandler);
-  ModuleFn({ pattern: 'give', fromMe: false, desc: 'Maxi give', type: 'maxi' }, maxiHandler);
-  ModuleFn({ pattern: 'maxi', fromMe: false, desc: 'Maxi maxi', type: 'maxi' }, maxiHandler);
-  ModuleFn({ pattern: 'help', fromMe: false, desc: 'Maxi help', type: 'maxi' }, maxiHandler);
-  ModuleFn({ pattern: 'menu', fromMe: false, desc: 'Maxi menu', type: 'maxi' }, maxiHandler);
-  ModuleFn({ pattern: 'addmoney', fromMe: false, desc: 'Maxi addmoney', type: 'maxi' }, maxiHandler);
-  console.log('[MAXI] Loaded ✅');
+  try {
+    ModuleFn({ pattern: 'bal', fromMe: false, desc: 'Maxi bal', type: 'maxi' }, maxiHandler);
+    ModuleFn({ pattern: 'balance', fromMe: false, desc: 'Maxi balance', type: 'maxi' }, maxiHandler);
+    ModuleFn({ pattern: 'wallet', fromMe: false, desc: 'Maxi wallet', type: 'maxi' }, maxiHandler);
+    ModuleFn({ pattern: 'daily', fromMe: false, desc: 'Maxi daily', type: 'maxi' }, maxiHandler);
+    ModuleFn({ pattern: 'work', fromMe: false, desc: 'Maxi work', type: 'maxi' }, maxiHandler);
+    ModuleFn({ pattern: 'beg', fromMe: false, desc: 'Maxi beg', type: 'maxi' }, maxiHandler);
+    ModuleFn({ pattern: 'deposit', fromMe: false, desc: 'Maxi deposit', type: 'maxi' }, maxiHandler);
+    ModuleFn({ pattern: 'dep', fromMe: false, desc: 'Maxi dep', type: 'maxi' }, maxiHandler);
+    ModuleFn({ pattern: 'withdraw', fromMe: false, desc: 'Maxi withdraw', type: 'maxi' }, maxiHandler);
+    ModuleFn({ pattern: 'with', fromMe: false, desc: 'Maxi with', type: 'maxi' }, maxiHandler);
+    ModuleFn({ pattern: 'rob', fromMe: false, desc: 'Maxi rob', type: 'maxi' }, maxiHandler);
+    ModuleFn({ pattern: 'coinflip', fromMe: false, desc: 'Maxi coinflip', type: 'maxi' }, maxiHandler);
+    ModuleFn({ pattern: 'cf', fromMe: false, desc: 'Maxi cf', type: 'maxi' }, maxiHandler);
+    ModuleFn({ pattern: 'slots', fromMe: false, desc: 'Maxi slots', type: 'maxi' }, maxiHandler);
+    ModuleFn({ pattern: 'shop', fromMe: false, desc: 'Maxi shop', type: 'maxi' }, maxiHandler);
+    ModuleFn({ pattern: 'buy', fromMe: false, desc: 'Maxi buy', type: 'maxi' }, maxiHandler);
+    ModuleFn({ pattern: 'sell', fromMe: false, desc: 'Maxi sell', type: 'maxi' }, maxiHandler);
+    ModuleFn({ pattern: 'inv', fromMe: false, desc: 'Maxi inv', type: 'maxi' }, maxiHandler);
+    ModuleFn({ pattern: 'inventory', fromMe: false, desc: 'Maxi inventory', type: 'maxi' }, maxiHandler);
+    ModuleFn({ pattern: 'leaderboard', fromMe: false, desc: 'Maxi leaderboard', type: 'maxi' }, maxiHandler);
+    ModuleFn({ pattern: 'lb', fromMe: false, desc: 'Maxi lb', type: 'maxi' }, maxiHandler);
+    ModuleFn({ pattern: 'top', fromMe: false, desc: 'Maxi top', type: 'maxi' }, maxiHandler);
+    ModuleFn({ pattern: 'give', fromMe: false, desc: 'Maxi give', type: 'maxi' }, maxiHandler);
+    ModuleFn({ pattern: 'maxi', fromMe: false, desc: 'Maxi maxi', type: 'maxi' }, maxiHandler);
+    ModuleFn({ pattern: 'help', fromMe: false, desc: 'Maxi help', type: 'maxi' }, maxiHandler);
+    ModuleFn({ pattern: 'menu', fromMe: false, desc: 'Maxi menu', type: 'maxi' }, maxiHandler);
+    ModuleFn({ pattern: 'addmoney', fromMe: false, desc: 'Maxi addmoney', type: 'maxi' }, maxiHandler);
+    console.log('[MAXI] Loaded ✅');
+  } catch (e) { console.log('[MAXI] register fail:', e.message); }
+} else {
+  console.log('[MAXI] Module NOT found - see keys above');
 }
