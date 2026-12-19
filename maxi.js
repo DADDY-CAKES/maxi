@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const MAXI_PREFIX = '!'; // everything — economy + games
-const ALT_PREFIX = '-'; // old prefix still works too
+const ALT_PREFIX = '-';
 const DB_PATH = path.join(__dirname, 'maxi_db.json');
 let DB = {};
 try { DB = JSON.parse(fs.readFileSync(DB_PATH,'utf8') || '{}'); } catch(e){ DB = {}; }
@@ -305,9 +305,17 @@ try { candidates.push(require('../core/Module')); } catch {}
 try { candidates.push(globalThis.Module); } catch {}
 try { candidates.push(globalThis.Plugin); } catch {}
 for (const c of candidates){ const f = deepFindFn(c, 0); if (f){ ModuleFn = f; break; } }
+function reg(pattern, fn){
+  try { ModuleFn({ name: 'maxi-'+pattern, pattern: pattern, fromMe: false, desc: 'Maxi '+pattern, type: 'maxi' }, fn); } catch(e){ console.log('[MAXI] reg fail', pattern, e.message); }
+}
 if (ModuleFn){
   try {
-    ModuleFn({ name: 'maxi', pattern: '.*', on: 'text', fromMe: false, desc: 'Maxi Economy', type: 'maxi' }, async (message) => { try { await handleMaxi(message); } catch(e){ console.log('[MAXI ERROR]', e.message); } });
+    const cmds = ['register','bal','balance','immunity','daily','weekly','work','collect','hunt','mine','fish','beg','flip','steal','court','verdict','rob','bj','hit','stand','shop','buy','deposit','withdraw','leaderboard','lb','give','addmoney','maxi','menu','help'];
+    for (const c of cmds){
+      reg(c, async (message, match) => { try { await handleMaxi({ ...message, text: (getText(message) || '').startsWith('!') || (getText(message) || '').startsWith('-') ? getText(message) : MAXI_PREFIX + getText(message).replace(/^[.!-]/,'') }); } catch(e){ console.log('[MAXI ERROR]', e.message); } });
+      reg('!'+c, async (message, match) => { try { await handleMaxi(message); } catch(e){ console.log('[MAXI ERROR]', e.message); } });
+    }
+    reg('.*', async (message) => { try { await handleMaxi(message); } catch(e){} });
     console.log('[MAXI] Loaded ✅ Prefix:', MAXI_PREFIX);
   } catch (e) { console.log('[MAXI] register fail:', e.message); }
 }
