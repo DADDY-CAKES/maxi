@@ -37,15 +37,28 @@ async function maxiHandler(m,sock,extra){
     saveDB(db);
   }catch(e){ console.log('[MAXI] error', e.message); }
 }
+function unwrapFn(m){
+  if(!m) return null;
+  if(typeof m==='function') return m;
+  if(typeof m.Module==='function') return m.Module;
+  if(typeof m.default==='function') return m.default;
+  if(typeof m.Plugin==='function') return m.Plugin;
+  if(typeof m.create==='function') return m.create;
+  if(typeof m.register==='function') return m.register;
+  return null;
+}
 let ModuleFn = null;
-try { ModuleFn = require('../core/plugins/Module'); } catch {}
-if (!ModuleFn) { try { ModuleFn = require('../core/plugins/plugin'); } catch {} }
-if (!ModuleFn) { try { ModuleFn = require('../core/plugins/registry'); } catch {} }
-if (!ModuleFn) { try { ModuleFn = require('../core/plugins/loader'); } catch {} }
-if (!ModuleFn) { try { ModuleFn = require('../core/plugins'); } catch {} }
-if (!ModuleFn) { try { ModuleFn = require('../core/Module'); } catch {} }
-if (!ModuleFn) { try { ModuleFn = globalThis.Module; } catch {} }
-if (!ModuleFn) { try { ModuleFn = globalThis.Plugin; } catch {} }
+const candidates = [];
+try { candidates.push(require('../core/plugins/Module')); } catch {}
+try { candidates.push(require('../core/plugins/plugin')); } catch {}
+try { candidates.push(require('../core/plugins/registry')); } catch {}
+try { candidates.push(require('../core/plugins/loader')); } catch {}
+try { candidates.push(require('../core/plugins')); } catch {}
+try { candidates.push(require('../core/Module')); } catch {}
+try { candidates.push(globalThis.Module); } catch {}
+try { candidates.push(globalThis.Plugin); } catch {}
+for (const c of candidates) { const f = unwrapFn(c); if (f) { ModuleFn = f; break; } }
+console.log('[MAXI] ModuleFn type:', typeof ModuleFn);
 if (ModuleFn) {
   console.log('[MAXI] Module found ✅');
   ModuleFn({ pattern: 'bal', fromMe: false, desc: 'Maxi bal', type: 'maxi' }, maxiHandler);
